@@ -1,0 +1,37 @@
+const nodemailer = require('nodemailer');
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') {
+    return res.status(405).send('Tylko POST');
+  }
+
+  const { name, email, phone, company, process } = req.body;
+
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    }
+  });
+
+  try {
+    await transporter.sendMail({
+      from: `"${name}" <${email}>`,
+      to: process.env.EMAIL_USER,
+      subject: 'Nowy formularz ze strony',
+      text: `
+Imię i nazwisko: ${name}
+Email: ${email}
+Telefon: ${phone}
+Firma: ${company}
+Opis procesu: ${process}
+      `
+    });
+
+    res.status(200).json({ message: 'Wysłano!' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Błąd serwera' });
+  }
+};
